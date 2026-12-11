@@ -1,0 +1,255 @@
+{
+  "info": {
+    "name": "FinServe API Collection (Secured JWT + RBAC)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete FinServe Microservices API collection through API Gateway (http://localhost:8080). Run Login as Admin or Login as Customer first—the test script saves {{token}} automatically."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@finserve.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login as Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"asha@example.com\",\n  \"password\": \"User@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rohan Verma\",\n  \"email\": \"rohan@example.com\",\n  \"phone\": \"9876543211\",\n  \"city\": \"Bengaluru\",\n  \"password\": \"User@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers (Admin)",
+      "item": [
+        {
+          "name": "List customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "Get customer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers/1"
+          }
+        },
+        {
+          "name": "Create customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Priya Nair\",\n  \"email\": \"priya@example.com\",\n  \"phone\": \"9876501234\",\n  \"city\": \"Kochi\"\n}"
+            },
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "Update customer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Asha Patil\",\n  \"email\": \"asha@example.com\",\n  \"phone\": \"9876543210\",\n  \"city\": \"Mumbai\"\n}"
+            },
+            "url": "{{baseUrl}}/customers/1"
+          }
+        },
+        {
+          "name": "Delete customer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/customers/2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans",
+      "item": [
+        {
+          "name": "List loans (All for Admin / Own for Customer)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/loans"
+          }
+        },
+        {
+          "name": "Apply loan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"principalAmount\": 150000,\n  \"annualInterestRate\": 12,\n  \"tenureMonths\": 24,\n  \"purpose\": \"Personal\"\n}"
+            },
+            "url": "{{baseUrl}}/loans"
+          }
+        },
+        {
+          "name": "Approve loan (Admin only)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/loans/1/decision?status=APPROVED"
+          }
+        },
+        {
+          "name": "Reject loan (Admin only)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/loans/1/decision?status=REJECTED"
+          }
+        },
+        {
+          "name": "Delete loan (Admin only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/loans/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "EMI",
+      "item": [
+        {
+          "name": "List EMI plans",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/emis"
+          }
+        },
+        {
+          "name": "Create EMI plan (Admin only, requires APPROVED loan)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": 1,\n  \"principalAmount\": 150000,\n  \"annualInterestRate\": 12,\n  \"tenureMonths\": 24\n}"
+            },
+            "url": "{{baseUrl}}/emis"
+          }
+        },
+        {
+          "name": "Get EMI plan by Loan ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/emis/loan/1"
+          }
+        },
+        {
+          "name": "Pay next due installment",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/emis/1/pay"
+          }
+        }
+      ]
+    }
+  ]
+}

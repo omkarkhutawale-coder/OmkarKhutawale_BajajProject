@@ -1,0 +1,2 @@
+-- Services use JPA ddl-auto=update and create their tables on first startup.
+-- Create sample customers from the Angular UI or Postman.
